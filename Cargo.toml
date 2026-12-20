@@ -1,6 +1,6 @@
 [package]
 name = "stickerbridge"
-version = "2.0.0"
+version = "1.0.0"
 edition = "2021"
 description = "Bot de Discord que reenvía stickers y GIFs a WhatsApp como stickers, usando Evolution API"
 license = "MIT"
