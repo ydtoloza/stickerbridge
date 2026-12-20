@@ -14,11 +14,11 @@ Está escrito en Rust y genera un solo binario estático, sin ffmpeg ni librerí
 | Video adjunto (mp4, etc.) | No soportado: el bot avisa en Discord |
 | Sticker oficial de Discord (Lottie) | Se ignora: es una animación vectorial en JSON, no una imagen |
 
-Todo se lleva a 512x512 en webp, que es el formato de los stickers de WhatsApp. Los animados se cortan a 6 s a 15 fps, con calidad 50. Solo procesa mensajes del usuario de `OWNER_ID`, ya sea por mensaje directo al bot o en un canal donde esté el bot. Cuando envía un sticker, reacciona con ✅. Si algo falla, responde en Discord con el error.
+Todo se lleva a 512x512 en webp, que es el formato de los stickers de WhatsApp. La imagen entra completa sin recortes: si no es cuadrada, quedan bordes transparentes, así que un GIF muy ancho se ve como una franja. Los animados se cortan a 6 s a 15 fps, con calidad 50, y una imagen de un solo cuadro sale como sticker fijo. Solo procesa mensajes del usuario de `OWNER_ID`, ya sea por mensaje directo al bot o en un canal donde esté el bot. Cuando envía un sticker, reacciona con ✅. Si algo falla, responde en Discord con el error.
 
 ## Requisitos
 
-- Una instancia de [Evolution API](https://github.com/evolution-foundation/evolution-api) (v2) con tu WhatsApp conectado.
+- Una instancia de [Evolution API](https://github.com/evolution-foundation/evolution-api) (v2, probado con 2.3.7) con tu WhatsApp conectado.
 - Una aplicación de Discord con bot:
   1. Créala en <https://discord.com/developers/applications>.
   2. En **Bot**, copia el token y activa **Message Content Intent**.
@@ -32,6 +32,8 @@ cp .env.example .env   # y completa las variables
 docker compose up -d --build
 docker compose logs -f
 ```
+
+La primera compilación tarda unos 10 minutos en un servidor de 4 núcleos, porque compila Rust y libwebp. La imagen final pesa unos 33 MB.
 
 Si Evolution corre en la misma máquina con Docker, conecta el bot a su red y usa la URL interna. Para eso, crea un `docker-compose.override.yml` (está en `.gitignore`):
 
@@ -73,6 +75,7 @@ Para probar la conversión con tus propios archivos: `SB_SAMPLES=<carpeta> cargo
 
 ## Notas
 
+- Consumo medido: unos 2 MiB de RAM en reposo. Convierte un archivo a la vez en un núcleo: un GIF normal tarda alrededor de 1 s, y uno de Imgur de 47 MB, unos 4 s y 62 MiB de pico.
 - Usa un solo proceso por token: si conectas dos instancias del bot con el mismo `DISCORD_TOKEN`, las dos reciben los mismos mensajes.
 - Si WhatsApp rechaza un sticker animado por tamaño (más de unos 500 KB), baja `QUALITY` en `src/convert.rs`.
 - Descarga como máximo 80 MB por archivo (los GIF de Imgur suelen pesar decenas de MB).
