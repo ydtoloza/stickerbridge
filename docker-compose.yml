@@ -1,0 +1,11 @@
+services:
+  discord-stickers:
+    build: .
+    container_name: discord-stickers
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    logging:
+      options:
+        max-size: 5m
+        max-file: "2"

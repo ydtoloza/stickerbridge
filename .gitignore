@@ -1,0 +1,4 @@
+.env
+node_modules
+# ajustes propios de cada despliegue (redes, URLs internas)
+docker-compose.override.yml
