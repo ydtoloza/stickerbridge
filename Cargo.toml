@@ -1,0 +1,25 @@
+[package]
+name = "stickerbridge"
+version = "2.0.0"
+edition = "2021"
+description = "Bot de Discord que reenvía stickers y GIFs a WhatsApp como stickers, usando Evolution API"
+license = "MIT"
+
+[dependencies]
+serenity = "0.12"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+image = { version = "0.25", default-features = false, features = ["gif", "png", "jpeg", "webp"] }
+webp-animation = "0.10"
+# La misma libwebp que usa webp-animation; directo solo para codificar imágenes fijas.
+libwebp-sys2 = "0.2"
+base64 = "0.22"
+serde_json = "1"
+dotenvy = "0.15"
+
+[dev-dependencies]
+png = "0.17"
+
+[profile.release]
+strip = true
+lto = "thin"
