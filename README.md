@@ -10,7 +10,7 @@ Está escrito en Rust y genera un solo binario estático, sin ffmpeg ni librerí
 |---|---|
 | Sticker de servidor (PNG, APNG, GIF) | Sticker (animado si corresponde) |
 | GIF adjunto, imagen (PNG, JPEG, webp animado o no) | Sticker |
-| Link de Tenor o Giphy | Sticker animado (se pide el `.gif` en vez del mp4 que usa Discord) |
+| GIF del selector de Discord (Klipy) o link de Tenor/Giphy | Sticker animado: se usa el `.gif` o el webp animado en vez del mp4 que entrega Discord |
 | Video adjunto (mp4, etc.) | No soportado: el bot avisa en Discord |
 | Sticker oficial de Discord (Lottie) | Se ignora: es una animación vectorial en JSON, no una imagen |
 

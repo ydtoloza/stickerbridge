@@ -35,10 +35,14 @@ pub fn media_of(stickers: &[StickerItem], attachments: &[Attachment], embeds: &[
         if kind != "gifv" && kind != "image" {
             continue;
         }
-        let urls = [e.video.as_ref().map(|v| &v.url), e.image.as_ref().map(|i| &i.url), e.thumbnail.as_ref().map(|t| &t.url)];
-        let urls: Vec<&String> = urls.into_iter().flatten().collect();
+        let pictures = [e.image.as_ref().map(|i| &i.url), e.thumbnail.as_ref().map(|t| &t.url)];
+        let pictures: Vec<&String> = pictures.into_iter().flatten().collect();
+        let urls: Vec<&String> = e.video.as_ref().map(|v| &v.url).into_iter().chain(pictures.iter().copied()).collect();
         if let Some(gif) = urls.iter().find_map(|u| gif_url(u)) {
             out.push(Item::Url(gif));
+        } else if let Some(anim) = pictures.iter().find(|u| is_webp(u)) {
+            // Klipy (el selector de GIFs de Discord) y otros: la miniatura del embed es un webp animado.
+            out.push(Item::Url((*anim).clone()));
         } else if kind == "image" {
             if let Some(u) = urls.first() {
                 out.push(Item::Url((*u).clone()));
@@ -48,6 +52,10 @@ pub fn media_of(stickers: &[StickerItem], attachments: &[Attachment], embeds: &[
         }
     }
     out
+}
+
+fn is_webp(raw: &str) -> bool {
+    Url::parse(raw).is_ok_and(|u| u.path().ends_with(".webp"))
 }
 
 /// Discord entrega los GIF de Tenor y Giphy como mp4; pedimos la versión .gif del mismo archivo.
@@ -141,6 +149,20 @@ mod tests {
             "thumbnail": {"url": "https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy_s.gif"}
         }));
         assert_eq!(media_of(&[], &[], &[e]), vec![Item::Url("https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif".into())]);
+    }
+
+    #[test]
+    fn klipy_usa_la_miniatura_animada() {
+        // Embed real que mandó Discord para un GIF del selector (Klipy): video mp4 + miniatura webp animada.
+        let e = embed(json!({
+            "type": "gifv", "url": "https://klipy.com/gifs/dragonite-spain",
+            "provider": {"name": "Klipy", "url": "https://klipy.com"},
+            "thumbnail": {"url": "https://static.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/d6/f9/v1ySOV3K8oqWVLY.webp", "flags": 0},
+            "video": {"url": "https://static.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/d6/f9/BxlyOwVImhivCuSCmO.mp4"}
+        }));
+        assert_eq!(media_of(&[], &[], &[e]), vec![Item::Url(
+            "https://static.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/d6/f9/v1ySOV3K8oqWVLY.webp".into()
+        )]);
     }
 
     #[test]
