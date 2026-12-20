@@ -10,7 +10,7 @@ Está escrito en Rust y genera un solo binario estático, sin ffmpeg ni librerí
 |---|---|
 | Sticker de servidor (PNG, APNG, GIF) | Sticker (animado si corresponde) |
 | GIF adjunto, imagen (PNG, JPEG, webp animado o no) | Sticker |
-| GIF del selector de Discord (Klipy) o link de Tenor/Giphy | Sticker animado: se usa el `.gif` o el webp animado en vez del mp4 que entrega Discord |
+| GIF del selector de Discord (Klipy) o link de Tenor, Giphy o Imgur | Sticker animado: se usa el `.gif` o el webp animado en vez del mp4 que entrega Discord |
 | Video adjunto (mp4, etc.) | No soportado: el bot avisa en Discord |
 | Sticker oficial de Discord (Lottie) | Se ignora: es una animación vectorial en JSON, no una imagen |
 
@@ -75,6 +75,8 @@ Para probar la conversión con tus propios archivos: `SB_SAMPLES=<carpeta> cargo
 
 - Usa un solo proceso por token: si conectas dos instancias del bot con el mismo `DISCORD_TOKEN`, las dos reciben los mismos mensajes.
 - Si WhatsApp rechaza un sticker animado por tamaño (más de unos 500 KB), baja `QUALITY` en `src/convert.rs`.
+- Descarga como máximo 80 MB por archivo (los GIF de Imgur suelen pesar decenas de MB).
+- Los GIF de X/Twitter y Reddit son videos mp4 sin versión .gif, así que no se convierten.
 - Los stickers con sonido de WhatsApp todavía no se pueden enviar: Evolution API no tiene un endpoint para eso.
 
 ## Licencia

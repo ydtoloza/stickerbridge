@@ -11,6 +11,8 @@ use serenity::{async_trait, Client};
 use convert::BoxError;
 use media::Item;
 
+const MAX_DOWNLOAD: u64 = 80 << 20;
+
 struct Bot {
     owner: UserId,
     evolution: Url, // .../message/sendSticker/<instancia>
@@ -21,11 +23,22 @@ struct Bot {
 
 impl Bot {
     async fn send(&self, url: &str) -> Result<(), BoxError> {
-        let res = self.http.get(url).send().await?;
+        let mut res = self.http.get(url).send().await?;
         if !res.status().is_success() {
             return Err(format!("descarga {}", res.status().as_u16()).into());
         }
-        let bytes = res.bytes().await?;
+        // Tope de descarga: los GIF de Imgur pueden pesar ~50 MB; algo mucho más grande no vale la memoria.
+        let too_big = || format!("el archivo pesa más de {} MB", MAX_DOWNLOAD >> 20);
+        if res.content_length().is_some_and(|n| n > MAX_DOWNLOAD) {
+            return Err(too_big().into());
+        }
+        let mut bytes = Vec::new();
+        while let Some(chunk) = res.chunk().await? {
+            if bytes.len() + chunk.len() > MAX_DOWNLOAD as usize {
+                return Err(too_big().into());
+            }
+            bytes.extend_from_slice(&chunk);
+        }
         let webp = tokio::task::spawn_blocking(move || convert::to_webp(&bytes)).await??;
         // notConvertSticker: el webp ya está listo; si Evolution lo reconvierte, puede perder la animación.
         let body = serde_json::json!({

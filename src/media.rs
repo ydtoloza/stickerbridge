@@ -75,6 +75,13 @@ pub fn gif_url(raw: &str) -> Option<String> {
         url.set_query(None);
         return Some(url.into());
     }
+    if host == "imgur.com" || host.ends_with(".imgur.com") {
+        // .gifv/.mp4 de Imgur: el mismo ID con .gif es el GIF original (puede pesar decenas de MB).
+        let stem = path.strip_suffix(".mp4").or_else(|| path.strip_suffix(".gifv"))?;
+        url.set_path(&format!("{stem}.gif"));
+        url.set_query(None);
+        return Some(url.into());
+    }
     if host == "giphy.com" || host.ends_with(".giphy.com") {
         let stem = path.strip_suffix(".mp4").or_else(|| path.strip_suffix(".gif"))?;
         url.set_path(&format!("{stem}.gif"));
@@ -149,6 +156,19 @@ mod tests {
             "thumbnail": {"url": "https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy_s.gif"}
         }));
         assert_eq!(media_of(&[], &[], &[e]), vec![Item::Url("https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif".into())]);
+    }
+
+    #[test]
+    fn imgur_pide_el_gif() {
+        let e = embed(json!({
+            "type": "gifv", "url": "https://i.imgur.com/A61SaA1.gifv",
+            "provider": {"name": "Imgur", "url": "https://imgur.com"},
+            "thumbnail": {"url": "https://i.imgur.com/A61SaA1.jpg?play"},
+            "video": {"url": "https://i.imgur.com/A61SaA1.mp4"}
+        }));
+        assert_eq!(media_of(&[], &[], &[e]), vec![Item::Url("https://i.imgur.com/A61SaA1.gif".into())]);
+        assert_eq!(gif_url("https://i.imgur.com/A61SaA1.gifv").as_deref(), Some("https://i.imgur.com/A61SaA1.gif"));
+        assert_eq!(gif_url("https://i.imgur.com/A61SaA1.jpg"), None);
     }
 
     #[test]
