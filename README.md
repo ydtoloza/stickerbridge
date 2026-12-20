@@ -1,4 +1,4 @@
-# discord-to-whatsapp-stickers
+# stickerbridge
 
 Bot de Discord que toma los stickers y GIFs que le mandas y te los reenvía a WhatsApp **como sticker** (animado si el original lo es), usando [Evolution API](https://github.com/evolution-foundation/evolution-api).
 

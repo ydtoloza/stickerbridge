@@ -1,5 +1,5 @@
 {
-  "name": "discord-to-whatsapp-stickers",
+  "name": "stickerbridge",
   "version": "1.0.0",
   "description": "Bot de Discord que reenvía stickers y GIFs a WhatsApp como stickers, usando Evolution API",
   "license": "MIT",
